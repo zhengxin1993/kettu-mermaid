@@ -2,6 +2,15 @@
 
 在 Kettu 里离线绘制、编辑和查看 Mermaid 图表。
 
+## 开发
+
+```sh
+npm install      # 仅 devDependencies：@kettuai/plugin-api（测试用 fake Kettu）与 typescript
+npm run verify   # node --check 语法检查 + node --test 全部测试
+```
+
+测试依赖 `@kettuai/plugin-api/testing`，克隆后需先 `npm install` 再运行 `node --test`。
+
 ## 功能
 
 - 以会话右侧面板标签的形式打开 **Mermaid 绘图**（和终端、文件、Git 一样），不再占用左侧边栏；界面内不放目录树，直接从 Kettu 的文件列表打开 `.mmd` / `.mermaid`。
