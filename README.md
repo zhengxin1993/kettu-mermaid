@@ -5,11 +5,11 @@
 ## 开发
 
 ```sh
-npm install      # 仅 devDependencies：@kettuai/plugin-api（测试用 fake Kettu）与 typescript
+npm install      # devDependencies：vendor/ 里的 @kettuai/plugin-api 与 typescript
 npm run verify   # node --check 语法检查 + node --test 全部测试
 ```
 
-测试依赖 `@kettuai/plugin-api/testing`，克隆后需先 `npm install` 再运行 `node --test`。
+测试用 `@kettuai/plugin-api/testing` 的 fake Kettu 加载插件。该包尚未发布到 npm，快照放在 `vendor/plugin-api`（上游 [KettuAI/Kettu](https://github.com/KettuAI/Kettu) `packages/plugin-api`，MIT），`package.json` 以 `file:vendor/plugin-api` 引用，克隆后 `npm install` 即可。
 
 ## 功能
 

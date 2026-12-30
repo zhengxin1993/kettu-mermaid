@@ -6,11 +6,11 @@
   "scripts": {
     "check": "node --check sh.kettu/main.js && node --check sh.kettu/ui/app.js && node --check sh.kettu/ui/builder.js && node --check sh.kettu/ui/review.js",
     "typecheck": "tsc -p jsconfig.json",
-    "test": "node --test",
+    "test": "node --test \"test/*.test.mjs\"",
     "verify": "npm run check && npm test"
   },
   "devDependencies": {
-    "@kettuai/plugin-api": "^1.0.0",
+    "@kettuai/plugin-api": "file:vendor/plugin-api",
     "typescript": "^7.1.2"
   }
 }

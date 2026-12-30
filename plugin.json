@@ -5,7 +5,18 @@
   "version": "0.9.6",
   "description": "Build, edit, annotate, discuss, and evolve 13 Mermaid diagram types with complete structural component palettes, class members and attributes, canonical review comments, copy-on-write proposals, visual diff highlights, and in-place .mmd/.mermaid editing in Kettu.",
   "category": "productivity",
-  "keywords": ["mermaid", "diagram", "flowchart", "sequence", "drawing", "builder", "annotations"],
+  "keywords": [
+    "mermaid",
+    "diagram",
+    "flowchart",
+    "sequence",
+    "drawing",
+    "builder",
+    "annotations"
+  ],
+  "homepage": "https://github.com/zhengxin1993/kettu-mermaid",
+  "repository": "https://github.com/zhengxin1993/kettu-mermaid",
+  "license": "MIT",
   "extensions": {
     "sh.kettu": {
       "format": 1,
@@ -19,10 +30,20 @@
         "zh-CN": "以右侧面板标签的形式绘制、讨论和演进 Mermaid 图表：支持模板中的全部 13 类图表、完整结构组件面板、类图属性与方法、未修改源码行原样保留、节点拖拽与连线、规范批注与跨图选择上下文、copy-on-write 演进候选与 E_edge 裁决、图形和行级差异对比，并可从 Kettu 文件列表直接打开和编辑 .mmd/.mermaid。不会向网络发送任何内容。"
       },
       "category": "productivity",
-      "tags": ["mermaid", "diagram", "flowchart", "sequence", "drawing"],
+      "tags": [
+        "mermaid",
+        "diagram",
+        "flowchart",
+        "sequence",
+        "drawing"
+      ],
       "script": "./sh.kettu/main.js",
       "api": 1,
-      "permissions": ["workspace.read", "files.read", "files.write"],
+      "permissions": [
+        "workspace.read",
+        "files.read",
+        "files.write"
+      ],
       "views": [
         {
           "id": "studio",
@@ -65,7 +86,10 @@
           "icon": "chart",
           "view": "studio",
           "when": {
-            "extensions": ["mmd", "mermaid"]
+            "extensions": [
+              "mmd",
+              "mermaid"
+            ]
           }
         },
         {
@@ -82,7 +106,9 @@
           "icon": "chart",
           "view": "studio",
           "when": {
-            "languages": ["mermaid"]
+            "languages": [
+              "mermaid"
+            ]
           }
         }
       ]
