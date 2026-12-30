@@ -1,0 +1,16 @@
+{
+  "name": "kettu-mermaid",
+  "private": true,
+  "type": "module",
+  "description": "A Kettu plugin for drawing, editing and viewing Mermaid diagrams offline.",
+  "scripts": {
+    "check": "node --check sh.kettu/main.js && node --check sh.kettu/ui/app.js && node --check sh.kettu/ui/builder.js && node --check sh.kettu/ui/review.js",
+    "typecheck": "tsc -p jsconfig.json",
+    "test": "node --test",
+    "verify": "npm run check && npm test"
+  },
+  "devDependencies": {
+    "@kettuai/plugin-api": "^1.0.0",
+    "typescript": "^7.1.2"
+  }
+}

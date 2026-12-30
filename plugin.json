@@ -1,0 +1,91 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "kettu-mermaid",
+  "displayName": "Mermaid 绘图",
+  "version": "0.9.6",
+  "description": "Build, edit, annotate, discuss, and evolve 13 Mermaid diagram types with complete structural component palettes, class members and attributes, canonical review comments, copy-on-write proposals, visual diff highlights, and in-place .mmd/.mermaid editing in Kettu.",
+  "category": "productivity",
+  "keywords": ["mermaid", "diagram", "flowchart", "sequence", "drawing", "builder", "annotations"],
+  "extensions": {
+    "sh.kettu": {
+      "format": 1,
+      "kettu": ">=0.1.98",
+      "title": {
+        "en": "Mermaid",
+        "zh-CN": "Mermaid 绘图"
+      },
+      "description": {
+        "en": "Build, discuss, and evolve Mermaid diagrams as a side-panel tab: visually edit all 13 template diagram types with complete structural component palettes and class members, without losing untouched source lines, connect supported nodes by dragging, add canonical threaded annotations and selection context, review copy-on-write evolution proposals with E_edge verdicts, compare visual and line diffs, and open .mmd/.mermaid files from Kettu to edit in place. Nothing is sent over the network.",
+        "zh-CN": "以右侧面板标签的形式绘制、讨论和演进 Mermaid 图表：支持模板中的全部 13 类图表、完整结构组件面板、类图属性与方法、未修改源码行原样保留、节点拖拽与连线、规范批注与跨图选择上下文、copy-on-write 演进候选与 E_edge 裁决、图形和行级差异对比，并可从 Kettu 文件列表直接打开和编辑 .mmd/.mermaid。不会向网络发送任何内容。"
+      },
+      "category": "productivity",
+      "tags": ["mermaid", "diagram", "flowchart", "sequence", "drawing"],
+      "script": "./sh.kettu/main.js",
+      "api": 1,
+      "permissions": ["workspace.read", "files.read", "files.write"],
+      "views": [
+        {
+          "id": "studio",
+          "kind": "custom",
+          "title": {
+            "en": "Mermaid Studio",
+            "zh-CN": "Mermaid 绘图"
+          },
+          "description": {
+            "en": "Source-preserving visual Mermaid editor for 13 diagram types, with drag-and-connect building, canonical threaded annotations, discussion selection context, copy-on-write evolution proposals, visual/source diff, and direct .mmd/.mermaid editing.",
+            "zh-CN": "源码保留式 Mermaid 图形编辑器，支持 13 类图表及完整结构组件、类图属性与方法、拖拽与连线、规范批注与回复、讨论选择上下文、copy-on-write 演进候选、图形/源码差异对比，以及直接打开和编辑 .mmd/.mermaid。"
+          },
+          "icon": "chart",
+          "pane": true,
+          "entry": "./sh.kettu/ui/index.html",
+          "fallback": "plain"
+        },
+        {
+          "id": "plain",
+          "kind": "page",
+          "title": {
+            "en": "Mermaid",
+            "zh-CN": "Mermaid"
+          },
+          "icon": "chart"
+        }
+      ],
+      "slots": [
+        {
+          "slot": "file.preview",
+          "id": "mermaid-file",
+          "title": {
+            "en": "Mermaid diagram",
+            "zh-CN": "Mermaid 图表"
+          },
+          "description": {
+            "en": "Open .mmd and .mermaid files in this plugin to preview and edit them",
+            "zh-CN": "用本插件打开 .mmd 和 .mermaid 文件进行预览和编辑"
+          },
+          "icon": "chart",
+          "view": "studio",
+          "when": {
+            "extensions": ["mmd", "mermaid"]
+          }
+        },
+        {
+          "slot": "code.fence",
+          "id": "mermaid-code",
+          "title": {
+            "en": "Mermaid diagram",
+            "zh-CN": "Mermaid 图表"
+          },
+          "description": {
+            "en": "View Mermaid code blocks as diagrams",
+            "zh-CN": "把 Mermaid 代码块显示为图表"
+          },
+          "icon": "chart",
+          "view": "studio",
+          "when": {
+            "languages": ["mermaid"]
+          }
+        }
+      ]
+    }
+  }
+}

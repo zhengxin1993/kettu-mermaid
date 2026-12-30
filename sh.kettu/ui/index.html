@@ -1,0 +1,352 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <main id="workspace" class="workspace">
+        <header class="workspace-bar">
+          <div class="workspace-controls">
+            <label class="picker-field">
+              <span data-i18n="workspace">工作区</span>
+              <select id="workspace-select"></select>
+            </label>
+            <label class="picker-field filename-field">
+              <span data-i18n="fileName">文件名</span>
+              <input id="file-name" type="text" maxlength="240" autocomplete="off" spellcheck="false" placeholder="diagram.mmd" data-i18n-placeholder="fileNamePlaceholder" />
+            </label>
+            <button id="open-workspace-file" class="button" type="button" data-i18n="openFile">打开</button>
+            <button id="save-workspace-button" class="button primary" type="button" data-i18n="saveToWorkspace">保存到工作区</button>
+            <span id="workspace-status" class="workspace-status" role="status"></span>
+          </div>
+        </header>
+
+        <header class="toolbar">
+          <div class="document-heading">
+            <input id="title" class="title-input" type="text" maxlength="120" aria-label="Diagram title" data-i18n-aria-label="titleAria" />
+            <div class="meta-row">
+              <span id="type-badge" class="badge">Mermaid</span>
+              <span id="save-state" class="save-state"></span>
+            </div>
+          </div>
+          <div class="nav-history" role="group" aria-label="Navigation history" data-i18n-aria-label="navHistoryAria">
+            <button id="nav-back" class="icon-button" type="button" disabled title="后退" data-i18n-title="navBack">←</button>
+            <button id="nav-forward" class="icon-button" type="button" disabled title="前进" data-i18n-title="navForward">→</button>
+          </div>
+          <div class="view-switch" role="group" aria-label="View mode" data-i18n-aria-label="viewModeAria">
+            <button id="view-visual" class="segment-button" type="button" aria-pressed="true" data-i18n="viewVisual">图形</button>
+            <button id="view-source" class="segment-button" type="button" aria-pressed="false" data-i18n="viewSource">源码</button>
+            <button id="view-diff" class="segment-button" type="button" aria-pressed="false">
+              <span data-i18n="viewDiff">对比</span>
+              <span id="diff-dot" class="diff-dot" hidden></span>
+            </button>
+          </div>
+          <div class="toolbar-actions">
+            <button id="new-button" class="button" type="button" data-i18n="new">新建</button>
+            <button id="template-button" class="button" type="button" data-i18n="templates">模板</button>
+            <button id="import-button" class="button primary" type="button" hidden data-i18n="import">导入并编辑</button>
+            <button id="diff-overlay-button" class="button" type="button" aria-pressed="true" hidden data-i18n="showVisualDiff">显示差异</button>
+            <div class="zoom-controls" aria-label="Zoom" data-i18n-aria-label="zoomAria">
+              <button id="zoom-out" class="icon-button" type="button" title="缩小" data-i18n-title="zoomOut">−</button>
+              <button id="zoom-reset" class="zoom-value" type="button" title="重置缩放" data-i18n-title="zoomReset">100%</button>
+              <button id="zoom-in" class="icon-button" type="button" title="放大" data-i18n-title="zoomIn">+</button>
+              <button id="fit-button" class="button small" type="button" data-i18n="fit">适合画布</button>
+            </div>
+            <button id="copy-source-button" class="button" type="button" data-i18n="copySource">复制源码</button>
+            <button id="annotation-button" class="button annotation-button" type="button" aria-pressed="false">
+              <span id="annotation-button-label" data-i18n="annotations">批注</span>
+              <span id="annotation-count" class="count-badge" hidden>0</span>
+            </button>
+            <button id="discussion-button" class="button" type="button" aria-pressed="false" data-i18n="discussion">讨论</button>
+            <button id="evolution-button" class="button" type="button" aria-pressed="false" data-i18n="evolution">演进</button>
+            <button id="theme-button" class="button" type="button">自动主题</button>
+          </div>
+        </header>
+
+        <div id="document-note" class="document-note" hidden></div>
+
+        <div id="split" class="split">
+          <section class="editor-pane" aria-label="Mermaid source">
+            <div class="pane-head">
+              <span id="editor-pane-title" data-i18n="source">Mermaid 源码</span>
+              <span id="editor-pane-hint" class="hint" data-i18n="shortcutHint">⌘/Ctrl + Enter 立即渲染</span>
+            </div>
+            <div id="editor-wrap" class="editor-wrap">
+              <pre id="line-numbers" class="line-numbers" aria-hidden="true">1</pre>
+              <textarea id="source" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="Mermaid source" data-i18n-aria-label="sourceAria"></textarea>
+            </div>
+          </section>
+
+          <section id="preview-pane" class="preview-pane" aria-label="Diagram">
+            <div class="pane-head">
+              <span data-i18n="builderTitle">图形编辑器</span>
+              <div class="canvas-switch" role="group" aria-label="Canvas mode" data-i18n-aria-label="canvasMode">
+                <button id="canvas-mode-edit" class="segment-button" type="button" aria-pressed="true" data-i18n="canvasEdit">编辑画布</button>
+                <button id="canvas-mode-render" class="segment-button" type="button" aria-pressed="false" data-i18n="canvasRender">渲染预览</button>
+              </div>
+              <span id="preview-hint" class="hint" data-i18n="canvasHint">拖动平移 · ⌘/Ctrl + 滚轮缩放</span>
+            </div>
+            <div id="builder-panel" class="builder-panel" hidden>
+              <div class="builder-palette-wrap">
+                <span id="builder-type-badge" class="builder-type-badge"></span>
+                <span class="builder-palette-title" data-i18n="builderPalette">节点</span>
+                <div id="builder-palette" class="builder-palette"></div>
+              </div>
+              <div class="builder-toolbar">
+                <div class="builder-actions">
+                  <button id="builder-edit-selection" class="button small" type="button" disabled data-i18n="builderEditSelection">编辑所选</button>
+                  <button id="builder-undo" class="button small" type="button" disabled data-i18n="builderUndo">撤销</button>
+                  <button id="builder-redo" class="button small" type="button" disabled data-i18n="builderRedo">重做</button>
+                  <button id="builder-auto-layout" class="button small" type="button" data-i18n="builderAutoLayout">自动整理</button>
+                  <button id="builder-annotate" class="button small" type="button" data-i18n="annotateSelection">添加批注</button>
+                  <div class="builder-zoom" role="group" aria-label="Builder zoom" data-i18n-aria-label="builderZoom">
+                    <button id="builder-zoom-out" class="icon-button" type="button" data-i18n-title="zoomOut">−</button>
+                    <span id="builder-zoom-value" class="builder-zoom-value">100%</span>
+                    <button id="builder-zoom-in" class="icon-button" type="button" data-i18n-title="zoomIn">+</button>
+                    <button id="builder-fit" class="button small" type="button" data-i18n="fit">适合画布</button>
+                  </div>
+                  <button id="builder-delete-selection" class="button small danger" type="button" data-i18n="builderDelete">删除所选</button>
+                </div>
+              </div>
+              <div id="builder-canvas" class="builder-canvas" aria-label="Editable diagram canvas" data-i18n-aria-label="builderTitle">
+                <div id="builder-stage" class="builder-stage">
+                  <div id="builder-quadrant-layer" class="builder-quadrant-layer" hidden aria-hidden="true">
+                    <div class="builder-quadrant-grid">
+                      <span class="builder-quadrant-cell q1" data-quadrant="1"></span>
+                      <span class="builder-quadrant-cell q2" data-quadrant="2"></span>
+                      <span class="builder-quadrant-cell q3" data-quadrant="3"></span>
+                      <span class="builder-quadrant-cell q4" data-quadrant="4"></span>
+                    </div>
+                  </div>
+                  <svg
+                    id="builder-xy-layer"
+                    class="builder-xy-layer"
+                    viewBox="0 0 900 600"
+                    aria-label="Editable XY chart canvas"
+                    data-i18n-aria-label="builderXyCanvas"
+                    hidden
+                  ></svg>
+                  <svg id="builder-edges" class="builder-edges" viewBox="0 0 900 600" aria-hidden="true"></svg>
+                  <div id="builder-nodes" class="builder-nodes"></div>
+                  <div id="builder-annotation-layer" class="annotation-layer builder-annotation-layer" hidden></div>
+                </div>
+              </div>
+            </div>
+            <div id="selection-bar" class="selection-bar" hidden>
+              <div class="selection-copy">
+                <span class="selection-title" data-i18n="selectedTargets">已选节点</span>
+                <div id="selection-chips" class="selection-chips"></div>
+              </div>
+              <button id="selection-clear" class="button small" type="button" data-i18n="clearSelection">清除</button>
+              <button id="selection-annotate" class="button small primary" type="button" data-i18n="annotateSelection">添加批注</button>
+            </div>
+            <div id="visual-diff-strip" class="visual-diff-strip" hidden>
+              <span class="visual-diff-title" data-i18n="removedNodes">已删除节点</span>
+              <div id="removed-node-chips" class="removed-node-chips"></div>
+            </div>
+            <div id="annotation-hint" class="canvas-hint" hidden></div>
+            <div id="preview-scroll" class="preview-scroll">
+              <div id="preview-stage" class="preview-stage">
+                <div id="preview-frame" class="preview-frame">
+                  <div id="preview" class="preview"></div>
+                  <div id="diff-layer" class="diff-layer" hidden></div>
+                  <div id="annotation-layer" class="annotation-layer" hidden></div>
+                </div>
+              </div>
+            </div>
+            <div id="preview-error" class="preview-error" hidden></div>
+            <section id="diff-view" class="diff-view" hidden>
+              <div class="diff-head">
+                <div class="diff-head-copy">
+                  <span id="diff-status-badge" class="diff-status-badge"></span>
+                  <strong id="diff-summary"></strong>
+                </div>
+                <button id="diff-set-baseline" class="button small" type="button" data-i18n="setBaseline">设为基线</button>
+              </div>
+              <div id="diff-lines" class="diff-lines"></div>
+            </section>
+            <section id="annotation-composer" class="annotation-composer" hidden>
+              <div class="composer-row">
+                <div class="composer-targets">
+                  <span id="composer-target-label" class="composer-target-label"></span>
+                  <div id="composer-target-chips" class="composer-target-chips"></div>
+                </div>
+                <div id="composer-kinds" class="kind-pills"></div>
+              </div>
+              <div class="composer-row composer-input-row">
+                <input id="composer-input" type="text" maxlength="500" autocomplete="off" data-i18n-placeholder="annotationPlaceholder" />
+                <button id="composer-save" class="button small primary" type="button" data-i18n="save">保存</button>
+                <button id="composer-cancel" class="button small" type="button" data-i18n="cancel">取消</button>
+              </div>
+            </section>
+            <aside id="annotation-popover" class="annotation-popover" hidden>
+              <div class="annotation-popover-head">
+                <div id="annotation-popover-meta" class="annotation-popover-meta"></div>
+                <button id="annotation-popover-close" class="icon-button" type="button" aria-label="关闭" data-i18n-aria-label="close">×</button>
+              </div>
+              <div id="annotation-popover-message" class="annotation-popover-message"></div>
+              <div id="annotation-popover-replies" class="reply-list"></div>
+              <div class="reply-input-row">
+                <input id="annotation-reply-input" type="text" maxlength="500" autocomplete="off" data-i18n-placeholder="replyPlaceholder" />
+                <button id="annotation-reply-send" class="button small primary" type="button" data-i18n="reply">回复</button>
+              </div>
+              <div class="annotation-popover-actions">
+                <button id="annotation-popover-edit" class="button small" type="button" data-i18n="edit">编辑</button>
+                <button id="annotation-popover-resolve" class="button small" type="button"></button>
+                <button id="annotation-popover-delete" class="button small danger" type="button" data-i18n="delete">删除</button>
+              </div>
+            </aside>
+            <aside id="annotation-panel" class="annotation-panel" hidden>
+              <div class="annotation-panel-head">
+                <div class="annotation-panel-title">
+                  <strong data-i18n="annotationPanelTitle">图表批注</strong>
+                  <span id="annotation-panel-count"></span>
+                </div>
+                <div class="annotation-panel-actions">
+                  <div class="filter-switch" role="group" aria-label="Note filter" data-i18n-aria-label="annotationFilterAria">
+                    <button id="annotation-filter-open" class="filter-button" type="button" aria-pressed="true" data-i18n="filterOpen">未解决</button>
+                    <button id="annotation-filter-all" class="filter-button" type="button" aria-pressed="false" data-i18n="filterAll">全部</button>
+                  </div>
+                  <button id="annotation-copy-summary" class="button small" type="button" data-i18n="copySummary">复制摘要</button>
+                  <button id="annotation-add" class="button small primary" type="button" data-i18n="addAnnotation">添加批注</button>
+                  <button id="annotation-clear-resolved" class="button small" type="button" data-i18n="clearResolved">清除已解决</button>
+                  <button id="annotation-panel-close" class="icon-button" type="button" aria-label="关闭" data-i18n-aria-label="close">×</button>
+                </div>
+              </div>
+              <div id="annotation-list" class="annotation-list"></div>
+            </aside>
+            <aside id="discussion-drawer" class="review-drawer" hidden>
+              <div class="review-drawer-head">
+                <strong data-i18n="discussion">讨论</strong>
+                <span id="discussion-path" class="review-drawer-path"></span>
+                <label class="review-author-field">
+                  <span data-i18n="reviewIdentity">身份</span>
+                  <select id="review-author-select">
+                    <option value="human">human</option>
+                    <option value="ai:architect">ai:architect</option>
+                    <option value="ai:verifier">ai:verifier</option>
+                  </select>
+                </label>
+                <button id="discussion-close" class="icon-button" type="button" aria-label="关闭" data-i18n-aria-label="close">×</button>
+              </div>
+              <div class="review-drawer-body">
+                <div class="review-row">
+                  <span class="review-label" data-i18n="selectedTargets">已选节点</span>
+                  <div id="discussion-targets" class="review-chips"></div>
+                </div>
+                <p id="discussion-summary" class="review-note"></p>
+                <div class="review-actions">
+                  <button id="discussion-copy-notes" class="button small primary" type="button" data-i18n="copyNotesPrompt">复制批注反馈提示</button>
+                  <button id="discussion-copy-launch" class="button small" type="button" data-i18n="copyLaunchPrompt">复制演进启动提示</button>
+                  <button id="discussion-copy-feedback" class="button small" type="button" data-i18n="copyProposalPrompt">复制方案反馈提示</button>
+                  <button id="discussion-copy-handoff" class="button small" type="button" data-i18n="copyHandoffPrompt">复制批准交接提示</button>
+                  <button id="discussion-copy-summary" class="button small" type="button" data-i18n="copySummary">复制摘要</button>
+                </div>
+              </div>
+            </aside>
+            <aside id="evolution-drawer" class="review-drawer evolution-drawer" hidden>
+              <div class="review-drawer-head">
+                <strong data-i18n="evolution">演进</strong>
+                <span id="evolution-status" class="review-drawer-path"></span>
+                <button id="evolution-close" class="icon-button" type="button" aria-label="关闭" data-i18n-aria-label="close">×</button>
+              </div>
+              <div class="review-drawer-body">
+                <div class="review-row">
+                  <span class="review-label" data-i18n="proposalScope">作用域</span>
+                  <div id="evolution-scopes" class="review-chips"></div>
+                </div>
+                <div class="review-row">
+                  <span class="review-label" data-i18n="evolveIntuition">直觉焦点</span>
+                  <input id="evolution-intuition" type="text" maxlength="300" data-i18n-placeholder="evolveIntuitionPlaceholder" />
+                  <select id="evolution-lever">
+                    <option value="localize" data-i18n="leverLocalize">仅收拢边界</option>
+                    <option value="question-edge" selected data-i18n="leverQuestionEdge">质询边缘需求</option>
+                    <option value="paradigm" data-i18n="leverParadigm">允许范式跃迁</option>
+                  </select>
+                  <button id="evolution-launch" class="button small primary" type="button" data-i18n="copyLaunchPrompt">复制启动提示</button>
+                </div>
+                <div id="evolution-lens-bar" class="lens-bar"></div>
+                <div id="evolution-create" class="review-row">
+                  <input id="evolution-new-id" type="text" maxlength="64" placeholder="proposal-id" aria-label="Proposal id" />
+                  <input id="evolution-new-title" type="text" maxlength="120" data-i18n-placeholder="proposalTitlePlaceholder" />
+                  <button id="evolution-create-button" class="button small" type="button" data-i18n="createProposal">创建候选方案</button>
+                </div>
+                <div id="evolution-actions" class="review-actions"></div>
+                <div id="evolution-decision" class="evolution-decision" hidden></div>
+              </div>
+            </aside>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <dialog id="template-dialog" class="dialog">
+      <div class="dialog-card">
+        <div class="dialog-head">
+          <div>
+            <h2 data-i18n="templateTitle">从模板新建</h2>
+            <p data-i18n="templateHint">选择一种图表类型，创建后可继续编辑。</p>
+          </div>
+          <button id="template-close" class="icon-button" type="button" aria-label="关闭" data-i18n-aria-label="close">×</button>
+        </div>
+        <div id="template-grid" class="template-grid"></div>
+      </div>
+    </dialog>
+
+    <dialog id="builder-dialog" class="dialog">
+      <div class="dialog-card small">
+        <h2 id="builder-dialog-title"></h2>
+        <p id="builder-dialog-hint" hidden></p>
+        <div id="builder-dialog-fields" class="builder-dialog-fields"></div>
+        <div class="dialog-actions">
+          <button id="builder-dialog-delete" class="button danger" type="button"></button>
+          <button id="builder-dialog-cancel" class="button" type="button" data-i18n="cancel">取消</button>
+          <button id="builder-dialog-save" class="button primary" type="button" data-i18n="save">保存</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="annotation-dialog" class="dialog" aria-labelledby="annotation-dialog-title">
+      <div class="dialog-card small">
+        <h2 id="annotation-dialog-title"></h2>
+        <p id="annotation-dialog-hint"></p>
+        <label class="field">
+          <span data-i18n="annotationText">批注内容</span>
+          <textarea id="annotation-input" rows="4" maxlength="500" data-i18n-placeholder="annotationPlaceholder"></textarea>
+        </label>
+        <fieldset class="kind-field">
+          <legend data-i18n="annotationKind">批注类型</legend>
+          <div id="annotation-kind-options" class="kind-options"></div>
+        </fieldset>
+        <p id="annotation-targets-preview" class="annotation-targets-preview"></p>
+        <div class="dialog-actions">
+          <button id="annotation-delete" class="button danger" type="button" data-i18n="delete">删除</button>
+          <button id="annotation-cancel" class="button" type="button" data-i18n="cancel">取消</button>
+          <button id="annotation-save" class="button primary" type="button" data-i18n="save">保存</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="confirm-dialog" class="dialog">
+      <div class="dialog-card small">
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-text"></p>
+        <div class="dialog-actions">
+          <button id="confirm-cancel" class="button" type="button" data-i18n="cancel">取消</button>
+          <button id="confirm-delete" class="button danger" type="button" data-i18n="delete">删除</button>
+        </div>
+      </div>
+    </dialog>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <script src="./review.js"></script>
+    <script src="./builder.js"></script>
+    <script src="./vendor/mermaid.min.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
